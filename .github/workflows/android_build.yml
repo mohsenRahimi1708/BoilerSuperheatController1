@@ -1,0 +1,50 @@
+name: Android Boiler Superheat Controller Build
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: '17'
+  ANDROID_SDK_VERSION: '34'
+
+jobs:
+  build:
+    name: Build Android App
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 🧾 Checkout Repository
+      uses: actions/checkout@v3
+
+    - name: ☕ Set up Java
+      uses: actions/setup-java@v3
+      with:
+        java-version: ${{ env.JAVA_VERSION }}
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: 🤖 Setup Android SDK
+      uses: android-actions/setup-android@v2
+      with:
+        api-level: ${{ env.ANDROID_SDK_VERSION }}
+
+    - name: ⚙️ Prepare Gradle
+      run: |
+        cd android
+        chmod +x gradlew
+
+    - name: 🏗️ Build Debug APK
+      run: |
+        cd android
+        ./gradlew assembleDebug --stacktrace
+
+    - name: 📦 Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: boiler-superheat-debug-apk
+        path: android/app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 14
